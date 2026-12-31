@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shyama ke liye, 2027</title>
+<meta name="claude:search" content="A password-protected New Year 2027 wish for Shyama. It counts down to midnight, then shows rising sky lanterns, fireworks and a message of blessings in Hinglish.">
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi:ital@0;1&family=Mukta:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sky:#17123a;--deep:#2c1b4e;--gold:#ffc65c;--rose:#ff8fa8;--ink:#fff4e4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+html{background:var(--sky)}
+body{min-height:100vh;background:linear-gradient(var(--sky),var(--deep));color:var(--ink);font:18px/1.7 Mukta,sans-serif;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;max-width:34rem;margin:auto;padding:18vh 24px 30vh}
+h1,h2{font-family:'Tiro Devanagari Hindi',serif;font-weight:400;color:var(--gold);line-height:1.3}
+h1{font-size:2.3rem;margin-bottom:24px}h2{font-size:1.9rem;margin:36px 0 12px}
+input,button{font:inherit;border-radius:40px;padding:12px 22px;border:1px solid var(--gold);width:100%;max-width:18rem;margin-top:12px}
+input{background:transparent;color:var(--ink);text-align:center}
+button{background:var(--gold);color:var(--sky);font-weight:600}
+#clock{font:3.4rem 'Tiro Devanagari Hindi',serif;font-variant-numeric:tabular-nums;margin:20px 0}
+p{margin-bottom:16px}
+[hidden]{display:none!important}
+#wish>*{opacity:0;animation:in 1.6s forwards}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#wish>*{animation:none;opacity:1}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<main>
+<section id="lock">
+<h1>Shyama, ye sirf tumhare liye hai</h1>
+<input id="pw" type="password" placeholder="Password daalo" aria-label="Password" autocomplete="off">
+<button id="go">Kholo</button>
+<p id="err" role="alert"></p>
+</section>
+<section id="wait" hidden>
+<h1>Thoda sa intezaar</h1>
+<div id="clock"></div>
+<p>12 bajte hi tumhara tohfa khud khul jayega.</p>
+</section>
+<section id="wish" hidden>
+<h1>Happy New Year 2027, Shyama ✨</h1>
+<p>Naya saal tumhari zindagi mein utni roshni laaye, jitni roshni tumne meri yaadon mein bhari hai.</p>
+<p style="animation-delay:2s">15 saal se tumhare liye dil mein jo pyaar hai, aaj wo sirf ek dua ban kar aaya hai.</p>
+<h2 style="animation-delay:4s">Tumhari nayi zindagi ke liye</h2>
+<p style="animation-delay:5s">Tumhari shaadi tay ho gayi hai. Jis ghar jao, wahan tumhe izzat mile, apnapan mile, aur aisa saathi mile jo tumhari har baat dhyan se sune.</p>
+<p style="animation-delay:7s">Tumhare sapne poore hon. Tumhari hansi kabhi kam na ho. Sehat, sukoon aur barkat hamesha tumhare saath rahe.</p>
+<h2 style="animation-delay:9s">Hamesha khush raho 🪔</h2>
+<p style="animation-delay:10s">Meri taraf se bas itni si dua, bina kisi shikayat ke.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const target=new Date(2027,0,1,0,0,0).getTime();
+let open=false,preview=location.hash==='#preview';
+function show(id){['lock','wait','wish'].forEach(s=>$(s).hidden=s!==id)}
+function tick(){
+  const left=target-Date.now();
+  if(left<=0||preview){open=true;show('wish');return}
+  const s=Math.ceil(left/1000);
+  $('clock').textContent=[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':');
+  show('wait');setTimeout(tick,250);
+}
+function unlock(){
+  if($('pw').value.trim().toUpperCase()==='BS143')tick();
+  else $('err').textContent='Password galat hai, dobara daalo.';
+}
+$('go').onclick=unlock;
+$('pw').onkeydown=e=>{if(e.key==='Enter')unlock()};
+const c=$('c'),x=c.getContext('2d');let W,H,sparks=[],t=0;
+function size(){W=c.width=innerWidth;H=c.height=innerHeight}size();onresize=size;
+const lamps=Array.from({length:14},()=>({x:Math.random(),y:Math.random(),v:.0006+Math.random()*.0009,s:8+Math.random()*12}));
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function draw(){
+  x.clearRect(0,0,W,H);t++;
+  for(const l of lamps){
+    if(!still)l.y-=l.v*(open?1.8:1);
+    if(l.y<-.05){l.y=1.05;l.x=Math.random()}
+    const px=l.x*W+Math.sin(t/60+l.s)*10,py=l.y*H;
+    x.globalAlpha=.55;x.shadowColor='#ff9d3c';x.shadowBlur=22;x.fillStyle='#ffb04a';
+    x.beginPath();x.moveTo(px-l.s*.6,py-l.s);x.lineTo(px+l.s*.6,py-l.s);x.lineTo(px+l.s*.4,py+l.s*.5);x.lineTo(px-l.s*.4,py+l.s*.5);x.fill();
+  }
+  if(open&&!still&&t%50===0){
+    const fx=Math.random()*W,fy=Math.random()*H*.5,col=['#ffc65c','#ff8fa8','#8fe3ff'][t/50%3];
+    for(let i=0;i<40;i++){const a=i/40*6.283,v=1+Math.random()*2.5;sparks.push({x:fx,y:fy,dx:Math.cos(a)*v,dy:Math.sin(a)*v,a:1,col})}
+  }
+  x.shadowBlur=0;
+  sparks=sparks.filter(p=>p.a>0);
+  for(const p of sparks){p.x+=p.dx;p.y+=p.dy;p.dy+=.025;p.a-=.014;x.globalAlpha=Math.max(p.a,0);x.fillStyle=p.col;x.fillRect(p.x,p.y,3,3)}
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
